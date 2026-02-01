@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🪙 CryptoTrack - 加密货币追踪器</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <span class="logo-icon">🪙</span>
+                <span class="logo-text">CryptoTrack</span>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-item active" data-view="dashboard">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-text">仪表盘</span>
+                </button>
+                <button class="nav-item" data-view="markets">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">市场</span>
+                </button>
+                <button class="nav-item" data-view="portfolio">
+                    <span class="nav-icon">💼</span>
+                    <span class="nav-text">持仓</span>
+                </button>
+                <button class="nav-item" data-view="alerts">
+                    <span class="nav-icon">🔔</span>
+                    <span class="nav-text">价格提醒</span>
+                </button>
+                <button class="nav-item" data-view="news">
+                    <span class="nav-icon">📰</span>
+                    <span class="nav-text">新闻</span>
+                </button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="market-status">
+                    <span class="status-dot" id="marketStatus"></span>
+                    <span id="marketStatusText">24/7 开放</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <div class="search-container">
+                    <input type="text" id="searchInput" placeholder="搜索币种名称或符号...">
+                    <div id="searchResults" class="search-results"></div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-icon" id="refreshBtn" title="刷新">🔄</button>
+                    <button class="btn btn-primary" id="addAssetBtn">+ 添加持仓</button>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <section id="dashboard" class="view active">
+                <div class="dashboard-grid">
+                    <!-- Portfolio Summary -->
+                    <div class="card portfolio-summary">
+                        <h3>💼 总资产价值</h3>
+                        <div class="summary-stats">
+                            <div class="stat">
+                                <span class="stat-label">总资产</span>
+                                <span class="stat-value" id="totalValue">$0.00</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">今日盈亏</span>
+                                <span class="stat-value" id="dailyChange">$0.00</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">收益率</span>
+                                <span class="stat-value" id="totalReturn">0.00%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Top Movers -->
+                    <div class="card top-movers">
+                        <h3>🔥 24h 涨跌幅榜</h3>
+                        <div class="movers-tabs">
+                            <button class="tab active" data-movers="gainers">涨幅榜</button>
+                            <button class="tab" data-movers="losers">跌幅榜</button>
+                        </div>
+                        <div class="movers-list" id="moversList"></div>
+                    </div>
+
+                    <!-- Quick Chart -->
+                    <div class="card quick-chart">
+                        <div class="card-header">
+                            <h3>📈 价格图表</h3>
+                            <select id="chartSymbol" style="padding: 8px; background: var(--bg-dark); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary);">
+                                <option value="BTC">Bitcoin (BTC)</option>
+                                <option value="ETH">Ethereum (ETH)</option>
+                                <option value="SOL">Solana (SOL)</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="quickChart"></canvas>
+                        </div>
+                        <div class="chart-controls">
+                            <button class="btn btn-small" data-range="1D">24小时</button>
+                            <button class="btn btn-small active" data-range="7D">7天</button>
+                            <button class="btn btn-small" data-range="30D">30天</button>
+                            <button class="btn btn-small" data-range="1Y">1年</button>
+                        </div>
+                    </div>
+
+                    <!-- Trending -->
+                    <div class-card trending-coins">
+                        <h3>🚀 热门搜索</h3>
+                        <div class="trending-list" id="trendingList"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Markets View -->
+            <section id="markets" class="view">
+                <div class="section-header">
+                    <h2>📊 加密货币市场</h2>
+                    <div class="filter-tabs">
+                        <button class="tab active" data-filter="all">全部</button>
+                        <button class="tab" data-filter="major">主流币</button>
+                        <button class="tab" data-filter="defi">DeFi</button>
+                        <button class="tab" data-filter="meme">Meme</button>
+                    </div>
+                </div>
+                <div class="crypto-grid" id="cryptoGrid"></div>
+            </section>
+
+            <!-- Portfolio View -->
+            <section id="portfolio" class="view">
+                <div class="section-header">
+                    <h2>💼 我的持仓</h2>
+                    <button class="btn btn-primary" id="addPositionBtn">+ 添加持仓</button>
+                </div>
+                <div class="portfolio-details">
+                    <div class="portfolio-chart">
+                        <canvas id="allocationChart"></canvas>
+                    </div>
+                    <div class="portfolio-list">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>币种</th>
+                                    <th>数量</th>
+                                    <th>买入均价</th>
+                                    <th>当前价</th>
+                                    <th>盈亏</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="portfolioTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Alerts View -->
+            <section id="alerts" class="view">
+                <div class="section-header">
+                    <h2>🔔 价格提醒</h2>
+                    <button class="btn btn-primary" id="createAlertBtn">+ 创建提醒</button>
+                </div>
+                <div class="alerts-list" id="alertsList"></div>
+            </section>
+
+            <!-- News View -->
+            <section id="news" class="view">
+                <div class="section-header">
+                    <h2>📰 加密货币新闻</h2>
+                </div>
+                <div class="news-grid" id="newsGrid"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add Asset Modal -->
+    <div class="modal" id="addAssetModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>添加持仓</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>币种</label>
+                    <select id="assetSymbol">
+                        <option value="BTC">Bitcoin (BTC)</option>
+                        <option value="ETH">Ethereum (ETH)</option>
+                        <option value="SOL">Solana (SOL)</option>
+                        <option value="BNB">BNB (BNB)</option>
+                        <option value="XRP">XRP (XRP)</option>
+                        <option value="ADA">Cardano (ADA)</option>
+                        <option value="DOGE">Dogecoin (DOGE)</option>
+                        <option value="LINK">Chainlink (LINK)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>数量</label>
+                    <input type="number" id="assetQuantity" placeholder="数量" step="0.000001">
+                </div>
+                <div class="form-group">
+                    <label>买入价格 (USD)</label>
+                    <input type="number" id="assetPrice" placeholder="买入价格" step="0.01">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelAddAsset">取消</button>
+                <button class="btn btn-primary" id="confirmAddAsset">添加</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Alert Modal -->
+    <div class="modal" id="createAlertModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>创建价格提醒</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>币种</label>
+                    <select id="alertSymbol">
+                        <option value="BTC">Bitcoin (BTC)</option>
+                        <option value="ETH">Ethereum (ETH)</option>
+                        <option value="SOL">Solana (SOL)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>条件</label>
+                    <select id="alertCondition">
+                        <option value="above">价格高于</option>
+                        <option value="below">价格低于</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>目标价格 (USD)</label>
+                    <input type="number" id="alertPrice" placeholder="目标价格" step="0.01">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelCreateAlert">取消</button>
+                <button class="btn btn-primary" id="confirmCreateAlert">创建</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/chart.min.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
