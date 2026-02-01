@@ -748,15 +748,14 @@ const CryptoTrack = {
         this.renderCryptoGrid(cryptos);
     },
     
-    // Auto Refresh
+    // Auto Refresh - Real-time updates every 60 seconds
     startAutoRefresh() {
-        // Refresh every 2 minutes
         setInterval(() => {
             if (this.currentView === 'dashboard' || this.currentView === 'markets') {
                 this.loadCryptoData();
                 this.loadMarketMovers();
             }
-        }, 120000);
+        }, 60000);
     },
     
     // Utility Functions
